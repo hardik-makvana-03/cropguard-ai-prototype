@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CropGuard AI — Interactive Hackathon Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="proto-strip">
+    <span class="proto-dot"></span>
+    <span id="protoStripText">Hackathon Prototype · Live Weather (Open-Meteo) · Simulated NDVI &amp; Triage</span>
+  </div>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-accent"></div>
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-mark">C</div>
+          <div>
+            <div class="brand-title">CropGuard <span>AI</span></div>
+            <div class="brand-sub" id="brandSubText">Early Warning Radar</div>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <span class="weather-badge" id="weatherBadge"><i></i><span id="weatherBadgeText">LOADING...</span></span>
+          <div class="lang-toggle" role="group" aria-label="Language">
+            <button class="lang-btn active" data-lang="en">EN</button>
+            <button class="lang-btn" data-lang="gu">ગુજરાતી</button>
+          </div>
+          <button class="mode-btn" id="phoneModeBtn" title="Toggle Farmer Phone Preview">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="2" width="12" height="20" rx="3"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+            <span id="phoneModeText">Phone View</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Views">
+        <button class="nav-tab active" data-view="radar" id="tab-radar"></button>
+        <button class="nav-tab" data-view="scout" id="tab-scout"></button>
+        <button class="nav-tab" data-view="ipm" id="tab-ipm"></button>
+        <button class="nav-tab" data-view="alerts" id="tab-alerts"></button>
+        <button class="nav-tab" data-view="fpo" id="tab-fpo"></button>
+      </nav>
+    </header>
+
+    <div class="main-scroll">
+      <main class="container">
+        <!-- ==================== VIEW 1: FARMER RADAR ==================== -->
+        <section class="view active" id="view-radar">
+          <div class="selectors-bar">
+            <div class="field-group">
+              <label for="locationSelect" id="lblCluster"></label>
+              <select id="locationSelect"></select>
+            </div>
+            <div class="field-group">
+              <label for="cropSelect" id="lblCrop"></label>
+              <select id="cropSelect"></select>
+            </div>
+            <div class="field-group">
+              <label for="stageSelect" id="lblStage"></label>
+              <select id="stageSelect"></select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Left: Risk Banner + 14-day Forecast -->
+            <div style="display:flex; flex-direction:column; gap:18px;">
+              <div class="risk-banner" id="riskBanner">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                  <span class="pill" id="riskPill"></span>
+                  <span style="font-size:12px; font-weight:700; color:var(--muted);" id="watchWindowText"></span>
+                </div>
+
+                <div class="gauge-row">
+                  <div class="gauge-wrap" id="gaugeWrap"></div>
+                  <div style="flex:1; min-width:190px;">
+                    <div class="hero-headline" id="riskHeadline"></div>
+                    <div class="hero-meta" id="riskMeta"></div>
+                  </div>
+                </div>
+
+                <div class="next-step-box">
+                  <div>
+                    <div class="next-step-kicker" id="nextStepKicker"></div>
+                    <div class="next-step-text" id="nextStepText"></div>
+                  </div>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn btn-signal btn-sm" id="jumpScoutBtn"></button>
+                    <button class="btn btn-ghost-dark btn-sm" id="jumpAlertBtn"></button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div>
+                    <div class="card-kicker">PREDICTIVE RADAR</div>
+                    <div class="card-h" id="outlookTitle"></div>
+                  </div>
+                  <div style="display:flex; gap:10px; font-size:10.5px; font-weight:700; color:var(--muted);">
+                    <span><i style="display:inline-block;width:9px;height:3px;background:#D97706;margin-right:4px;vertical-align:middle;"></i>46 Watch</span>
+                    <span><i style="display:inline-block;width:9px;height:3px;background:#C83222;margin-right:4px;vertical-align:middle;"></i>70 High</span>
+                  </div>
+                </div>
+                <div class="chart-wrap">
+                  <svg id="outlookChart" viewBox="0 0 600 205" style="width:100%; height:auto; display:block;"></svg>
+                  <div class="chart-tooltip" id="chartTooltip"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Micro-Climate + Signal Breakdown + Top Threats -->
+            <div style="display:flex; flex-direction:column; gap:18px;">
+              <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <div class="card-h" id="weatherCardTitle"></div>
+                  <span style="font-size:11px; color:var(--subtle); font-weight:600;" id="weatherSourceNote"></span>
+                </div>
+                <div class="weather-grid" id="weatherGrid"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-kicker">HYBRID AI + AGRONOMY</div>
+                <div class="card-h" id="breakdownTitle"></div>
+                <div id="breakdownBars"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-kicker">CROP-STAGE WATCH</div>
+                <div class="card-h" id="threatsTitle"></div>
+                <div id="threatsList"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive What-If Simulator for Live Pitch Demo -->
+          <div class="card-dark mt-18">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+              <div>
+                <div style="font-size:10.5px; font-weight:800; letter-spacing:0.08em; color:var(--signal); text-transform:uppercase;">LIVE DEMO CONTROL</div>
+                <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:18px; font-weight:800; margin-top:2px;" id="simTitle"></div>
+                <div style="font-size:12.5px; color:#B7CEBF; margin-top:3px;" id="simDesc"></div>
+              </div>
+              <button class="btn btn-ghost-dark btn-sm" id="resetSimBtn"></button>
+            </div>
+            <div class="sim-grid">
+              <div class="sim-box">
+                <div class="sim-head"><span id="lblHumSim"></span><span class="sim-val" id="valHumSim">74%</span></div>
+                <input type="range" id="simHumidity" min="35" max="96" value="74" />
+              </div>
+              <div class="sim-box">
+                <div class="sim-head"><span id="lblNdviSim"></span><span class="sim-val" id="valNdviSim">14%</span></div>
+                <input type="range" id="simNdvi" min="0" max="30" value="14" />
+              </div>
+              <div class="sim-box">
+                <div class="sim-head"><span id="lblRepSim"></span><span class="sim-val" id="valRepSim">4</span></div>
+                <input type="range" id="simReports" min="0" max="10" value="4" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: PHOTO SCOUT & TRIAGE ==================== -->
+        <section class="view" id="view-scout">
+          <div class="sec-h" id="triageTitle"></div>
+          <div class="sec-sub" id="triageSub"></div>
+
+          <div class="grid-2-eq mt-16">
+            <div class="card">
+              <span class="pill pill-blue" id="triageBadge"></span>
+              <div class="upload-zone mt-16" id="uploadZone">
+                <img id="triagePreviewImg" class="preview-img" src="assets/caterpillar_macro.jpg" alt="Leaf sample preview" />
+                <div style="font-size:13px; font-weight:700; color:var(--emerald);" id="uploadPrompt"></div>
+                <input type="file" id="photoInput" accept="image/*" style="display:none;" />
+              </div>
+
+              <div style="font-size:11.5px; font-weight:700; color:var(--muted); margin-top:14px;" id="orSampleLbl"></div>
+              <div class="sample-row" id="sampleRow"></div>
+            </div>
+
+            <div class="card" style="display:flex; flex-direction:column;">
+              <div class="card-kicker">SYMPTOM CHECKLIST</div>
+              <div class="card-h" id="symptomsPromptLbl"></div>
+              <div class="symptom-grid" id="symptomGrid"></div>
+
+              <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn btn-primary" id="runTriageBtn"></button>
+              </div>
+
+              <div id="triageResultBox" style="margin-top:18px; flex:1;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: IPM ACTION & SPRAY SAVER ==================== -->
+        <section class="view" id="view-ipm">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap;">
+            <div>
+              <div class="sec-h" id="ipmTitle"></div>
+              <div class="sec-sub" id="ipmSub"></div>
+            </div>
+            <button class="btn btn-outline btn-sm" id="resetIpmBtn"></button>
+          </div>
+
+          <div class="grid-2-eq mt-16">
+            <div class="card-dark">
+              <div style="font-size:10.5px; font-weight:800; letter-spacing:0.08em; color:var(--signal); text-transform:uppercase;" id="progressLbl"></div>
+              <div style="display:flex; align-items:baseline; justify-content:space-between; margin-top:8px;">
+                <span style="font-family:'Plus Jakarta Sans',sans-serif; font-size:38px; font-weight:800;" id="ipmPctText">0%</span>
+                <span style="font-size:13px; color:#B7CEBF;" id="ipmCountText">0 / 5 completed</span>
+              </div>
+              <div style="height:10px; border-radius:999px; background:#1B4A32; overflow:hidden; margin-top:10px;">
+                <div id="ipmProgressBar" style="height:100%; width:0%; background:var(--signal); border-radius:999px; transition:width 0.3s ease;"></div>
+              </div>
+            </div>
+
+            <div class="card" style="display:flex; flex-direction:column; justify-content:center;">
+              <div class="card-kicker" id="savedLbl"></div>
+              <div style="display:flex; align-items:baseline; gap:10px; margin-top:4px;">
+                <span style="font-family:'Plus Jakarta Sans',sans-serif; font-size:38px; font-weight:800; color:var(--emerald);" id="savedAmountText">₹0</span>
+                <span style="font-size:12.5px; color:var(--muted);" id="savedMaxText"></span>
+              </div>
+              <div style="font-size:12px; color:var(--subtle); margin-top:6px;" id="savedNote"></div>
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-h" id="ipmCropHeading"></div>
+            <div id="ipmChecklist"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: SMS / WHATSAPP ALERT HUB ==================== -->
+        <section class="view" id="view-alerts">
+          <div class="sec-h" id="alertsTitle"></div>
+          <div class="sec-sub" id="alertsSub"></div>
+
+          <div class="grid-2-eq mt-16">
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <div class="card-h" id="waCardTitle"></div>
+                <span class="pill pill-low">WHATSAPP</span>
+              </div>
+              <div class="wa-bubble-wrap">
+                <div class="wa-bubble" id="waMessageText"></div>
+              </div>
+              <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn btn-primary" id="copyWaBtn"></button>
+                <a class="btn btn-outline" id="openWaLink" target="_blank" rel="noopener noreferrer" style="text-decoration:none;"></a>
+              </div>
+            </div>
+
+            <div class="card" style="display:flex; flex-direction:column; gap:14px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                  <div class="card-h" id="smsCardTitle"></div>
+                  <span class="pill pill-blue" id="smsLenPill">0 / 160</span>
+                </div>
+                <div class="sms-box" id="smsMessageText"></div>
+              </div>
+
+              <div style="border-top:1px solid var(--border); padding-top:14px;">
+                <div class="card-kicker">CLOSED-LOOP LEARNING</div>
+                <div class="card-h" id="fbTitle"></div>
+                <div style="font-size:12.5px; color:var(--muted); margin-top:3px;" id="fbDesc"></div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+                  <button class="btn btn-danger btn-sm" data-fb="confirmed" id="fbBtnConfirmed"></button>
+                  <button class="btn btn-primary btn-sm" data-fb="clear" id="fbBtnClear"></button>
+                  <button class="btn btn-outline btn-sm" data-fb="help" id="fbBtnHelp"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-h" id="fbLogTitle"></div>
+            <div id="feedbackLog"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: FPO & DISTRICT DASHBOARD ==================== -->
+        <section class="view" id="view-fpo">
+          <div class="sec-h" id="fpoTitle"></div>
+          <div class="sec-sub" id="fpoSub"></div>
+
+          <div class="kpi-grid mt-16" id="fpoKpis"></div>
+
+          <div class="fpo-grid">
+            <div class="card">
+              <div class="card-kicker">SAURASHTRA CLUSTER</div>
+              <div class="card-h" id="mapTitle"></div>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px; margin-bottom:12px;" id="mapHint"></div>
+              <div class="map-stage" id="mapStage">
+                <img src="assets/junagadh_map.png" alt="Junagadh pilot focus map" />
+                <span class="map-credit">© OpenStreetMap contributors</span>
+              </div>
+              <div style="margin-top:12px; display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;" id="mapSelectedBar"></div>
+            </div>
+
+            <div class="card" style="display:flex; flex-direction:column;">
+              <div class="card-kicker">HUMAN-IN-THE-LOOP</div>
+              <div class="card-h" id="queueTitle"></div>
+              <div id="reviewQueueList" style="flex:1;"></div>
+            </div>
+          </div>
+
+          <div class="card mt-18">
+            <div class="card-h" id="cohortTitle"></div>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Cluster / Village</th>
+                    <th>FPO Partner</th>
+                    <th>Plots</th>
+                    <th>Humidity</th>
+                    <th>NDVI Drop</th>
+                    <th>Risk Score</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="cohortTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <span id="footerDisclaimer"></span>
+        <span><strong>CropGuard AI</strong> · Team: Hardik Makvana · Ankit · Priyanka · Akshi · JAU CAET</span>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

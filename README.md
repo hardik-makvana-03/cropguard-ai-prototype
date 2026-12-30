@@ -1,5 +1,7 @@
 # CropGuard AI — Interactive Hackathon Prototype
 
+**Live Demo:** https://hardik-makvana-03.github.io/cropguard-ai-prototype/
+
 A working, bilingual (**English / ગુજરાતી**) web prototype for **CropGuard AI**, built for hackathon & Unstop submission by **Team CropGuard AI (Junagadh Agricultural University · CAET)**.
 
 ## What Works Live
